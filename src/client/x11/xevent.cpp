@@ -53,6 +53,7 @@
 #include "configure.h"
 #include "xeventhandlers.h"
 #include "xevent.h"
+#include "xpaint.h"
 
 extern char *talk_fast_msgs[]; /* talk macros */
 
@@ -120,7 +121,6 @@ void Platform_specific_pointer_control_set_state(bool on)
 
 void Platform_specific_talk_set_state(bool on)
 {
-
     if (on)
     {
         XSelectInput(dpy, drawWindow,
@@ -136,7 +136,6 @@ void Toggle_radar_and_scorelist(void)
 {
     if (radar_score_mapped)
     {
-
         /* change the draw area to be the size of the window */
         draw_width = top_width;
         draw_height = top_height;

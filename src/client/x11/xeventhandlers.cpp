@@ -55,6 +55,7 @@
 #include "xevent.h"
 #include "xeventhandlers.h"
 #include "xinit.h"
+#include "xpaint.h"
 
 #ifdef DEVELOPMENT
 time_t back_in_play_since;

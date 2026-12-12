@@ -1,10 +1,14 @@
 /*
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
+ * XPilot, a multiplayer gravity war game.
+ *
+ * Copyright (C) 1991-2004 by
  *
  *      Bjørn Stabell
  *      Ken Ronny Schouten
  *      Bert Gijsbers
  *      Dick Balaska
+ *      Erik Andersson
+ *      Kristian Söderblom
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -53,6 +57,7 @@
 #include "record.h"
 #include "xinit.h"
 #include "bitmaps.h"
+#include "xpaint.h"
 
 extern setup_t *Setup;
 extern score_object_t score_objects[MAX_SCORE_OBJECTS];

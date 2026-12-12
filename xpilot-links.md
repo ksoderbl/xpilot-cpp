@@ -46,6 +46,7 @@ Links verified March 2026. Some historical sites are available only via the Wayb
 ## Source Code Repositories
 
 - [ksoderbl/xpilot-cpp](https://github.com/ksoderbl/xpilot-cpp) — Modern C++ port of XPilot (this project)
+- [xpilot-org/xpilot-web](https://github.com/xpilot-org/xpilot-web) — XPilot web source and modern protocol specifications
 - [calumchisholm/XPilotNG](https://github.com/calumchisholm/XPilotNG) — XPilot Next Generation on GitHub
 - [calumchisholm/XPilotNG-web](https://github.com/calumchisholm/XPilotNG-web) — XPilot NG website source
 - [pilotniq/xpilot](https://github.com/pilotniq/xpilot) — XPilot with websocket support

@@ -78,7 +78,7 @@
 #define XP_COLOR14 "#DFDFDF"
 #define XP_COLOR15 "#202020"
 
-char color_names[MAX_COLORS][MAX_COLOR_LEN];
+static char color_names[MAX_COLORS][MAX_COLOR_LEN];
 static const char *color_defaults[MAX_COLORS] = {
     XP_COLOR0, XP_COLOR1, XP_COLOR2, XP_COLOR3,
     XP_COLOR4, XP_COLOR5, XP_COLOR6, XP_COLOR7,
@@ -419,6 +419,7 @@ static void Fill_colormap(void)
         warn("Fill_colormap: returning early\n");
         return;
     }
+
     cells_needed = 256; // because of maxColors = 16
     max_fill = MAX(256, visualPtr->map_entries) - cells_needed;
     warn("Fill_colormap: max_fill = %d\n", max_fill);
@@ -511,7 +512,6 @@ int Colors_init(void)
     }
     if (dbuf_state == nullptr && colormap == 0)
     {
-
         /*
          * Create a private colormap if we can't allocate enough colors.
          */
@@ -519,12 +519,10 @@ int Colors_init(void)
         Fill_colormap();
 
         if (dbuf_state == nullptr)
-        {
             dbuf_state = start_dbuff(dpy, colormap,
                                      PIXMAP_COPY,
                                      num_planes,
                                      colors);
-        }
     }
 
     if (dbuf_state == nullptr)
@@ -1098,18 +1096,10 @@ void Init_spark_colors(void)
     debugprint("num_spark_colors: %d", num_spark_colors);
     if (num_spark_colors == 0)
     {
-        // if (maxColors <= 8)
-        // {
-        //     /* 3 colors ranging from 5 up to 7 */
-        //     for (i = 5; i < maxColors; i++)
-        //         spark_color[num_spark_colors++] = i;
-        // }
-        // else
-        // {
         /* 7 colors ranging from 5 till 11 */
         for (i = 5; i < 12; i++)
             spark_color[num_spark_colors++] = i;
-        // }
+
         /* default spark colors always include RED. */
         spark_color[num_spark_colors++] = RED;
     }
@@ -1120,25 +1110,10 @@ void Init_spark_colors(void)
 static bool Set_sparkColors(xp_option_t *opt, const char *val)
 {
     strlcpy(sparkColors, val, sizeof sparkColors);
-    // warn("Set_sparkColors: sparkColors: %s", val);
     Init_spark_colors();
     /* might fail to set what we wanted, but return ok nonetheless */
     return true;
 }
-
-// static bool Set_maxColors(xp_option_t *opt, int val)
-// {
-//     warn("Set_maxColors: Value: %d", val);
-//     // if (val == 4 || val == 8)
-//     // {
-//     //     warn("Values 4 or 8 for maxColors are not actively "
-//     //          "supported. Use at own risk.");
-//     //     maxColors = val;
-//     // }
-//     // else
-//     clientOptions.maxColors = MAX_COLORS;
-//     return true;
-// }
 
 static bool Set_color(xp_option_t *opt, const char *val)
 {
@@ -1152,17 +1127,6 @@ static bool Set_color(xp_option_t *opt, const char *val)
 }
 
 static xp_option_t color_options[] = {
-
-    // XP_INT_OPTION(
-    //     "maxColors",
-    //     MAX_COLORS,
-    //     MAX_COLORS,
-    //     MAX_COLORS,
-    //     &clientOptions.maxColors,
-    //     Set_maxColors,
-    //     XP_OPTFLAG_DEFAULT,
-    //     "The number of colors to use.\n"
-    //     "Use value 16. Other values are not actively supported.\n"),
 
     /* 16 user definable color values */
     XP_CONST_CHAR_STAR_OPTION(
