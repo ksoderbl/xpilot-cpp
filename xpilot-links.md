@@ -51,6 +51,8 @@ Links verified March 2026. Some historical sites are available only via the Wayb
 - [pilotniq/xpilot](https://github.com/pilotniq/xpilot) — XPilot with websocket support
 - [kekumu/xpilot](https://github.com/kekumu/xpilot) — XPilot fork on GitHub
 - [fstltna/xpilot](https://github.com/fstltna/xpilot) — XPilot fork on GitHub
+- [birgander2/Xpilot-TNG](https://github.com/birgander2/Xpilot-TNG) — XPilot TNG, a modernization of XPilot NG with smart bots and a modernized client
+- [kekyo/xpilot-infinity](https://github.com/kekyo/xpilot-infinity) — Modern XPilot NG client and server
 - [japeq/xpilot-ng-recording-converter](https://github.com/japeq/xpilot-ng-recording-converter) — XPilot NG recording converter
 - [mpdairy/xpilot-ai](https://github.com/mpdairy/xpilot-ai) — XPilot AI bot framework
 - [Manu-sh/xpilot-AI](https://github.com/Manu-sh/xpilot-AI) — Another XPilot AI project
@@ -216,5 +218,5 @@ events with qualification rounds, finals, detailed statistics, and custom server
 
 ---
 
-*Last updated: March 2026*
+*Last updated: December 2026*
 *Maintained as part of [xpilot-cpp](https://github.com/ksoderbl/xpilot-cpp)*
