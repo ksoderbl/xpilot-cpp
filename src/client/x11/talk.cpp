@@ -908,6 +908,10 @@ int Talk_paste(char *data, size_t data_len, bool overwrite)
         str_len = strlen(talk_str);
         strlcpy(talk_backup, talk_str, sizeof(talk_backup));
     }
+    /* XTextWidth may return zero, avoid division by zero */
+    if (char_width == 0)
+        char_width = 1;
+    /* This is wrong with proportional fonts */
     accept_len = (max_width / char_width) - str_len + 1;
     if (accept_len + str_len > max_len)
         accept_len = max_len - str_len;
@@ -1171,6 +1175,7 @@ void Talk_window_cut(XButtonEvent *xbutton)
     /* convenient cursor placement when finishing a cut */
     if (selection.talk.state == SEL_PENDING && ButtonState == ButtonRelease && Button == Button1)
         was_pending = true;
+
     cursor_pos = Talk_place_cursor(xbutton, was_pending);
 
     if (ButtonState == ButtonPress)
@@ -1226,12 +1231,11 @@ void Talk_window_cut(XButtonEvent *xbutton)
          */
         XSetSelectionOwner(dpy, XA_PRIMARY, talkWindow, CurrentTime);
         /* 'cut buffer' is binary stuff - append '\0'  */
-        strncpy(tmp, &talk_str[selection.talk.x1],
-                selection.talk.x2 - selection.talk.x1);
-        tmp[selection.talk.x2 - selection.talk.x1] = '\0';
+        strlcpy(tmp, &talk_str[selection.talk.x1],
+                selection.talk.x2 - selection.talk.x1 + 1);
         if (selection.talk.incl_nl)
         {
-            strcat(tmp, "\n");
+            strlcat(tmp, "\n", selection.talk.x2 - selection.talk.x1 + 1);
             selection.talk.incl_nl = false;
         }
         strlcpy(selection.txt, tmp, selection.txt_size);
@@ -1280,10 +1284,8 @@ bool Talk_cut_area_hit(XButtonEvent *xbutton)
  */
 void Talk_cut_from_messages(XButtonEvent *xbutton)
 {
-
     const int BORDER = 10;
     const int SPACING = messageFont->ascent + messageFont->descent + 1;
-
     int x, y; /* of initial ButtonEvent */
 
     typedef struct

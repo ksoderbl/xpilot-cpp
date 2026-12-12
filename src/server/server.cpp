@@ -6,6 +6,11 @@
  *      Bert Gijsbers
  *      Dick Balaska
  *
+ * Copyright (C) 2000-2004 by
+ *
+ *      Uoti Urpala
+ *      Kristian Söderblom
+ *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
@@ -37,7 +42,12 @@
 #include <pwd.h>
 #include <sys/param.h>
 
+#include "bit.h"
+#include "commonmacros.h"
 #include "commonproto.h"
+#include "version.h"
+#include "xpconfig.h"
+#include "types.h"
 
 #include "cannon.h"
 #include "cell.h"
@@ -51,9 +61,6 @@
 #include "update.h"
 #include "robot.h"
 
-#include "version.h"
-#include "xpconfig.h"
-#include "types.h"
 #include "serverconst.h"
 #include "socklib.h"
 #include "map.h"
@@ -64,12 +71,12 @@
 #include "portability.h"
 #include "server.h"
 #include "rank.h"
+#include "teamcup.h"
+#include "srecord.h"
 
 #include "target.h"
 #include "treasure.h"
 #include "walls.h"
-
-// char server_version[] = VERSION;
 
 /*
  * Global variables

@@ -1227,7 +1227,6 @@ static xp_option_t guiobject_options[] = {
         0,
         &clientOptions.teamColor9,
         "Which color number to use for drawing team 9 objects.\n"),
-
 };
 
 void Store_guiobject_options(void)

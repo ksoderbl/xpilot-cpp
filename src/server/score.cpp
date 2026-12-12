@@ -6,6 +6,11 @@
  *      Bert Gijsbers
  *      Dick Balaska
  *
+ * Copyright (C) 2000-2004 by
+ *
+ *      Uoti Urpala
+ *      Kristian Söderblom
+ *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
@@ -30,7 +35,10 @@
 #include "click.h"
 #include "xperror.h"
 
+#include "cannon.h"
+#include "frame.h"
 #include "server.h"
+#include "tag.h"
 
 #include "version.h"
 #include "xpconfig.h"
@@ -40,6 +48,7 @@
 #include "netserver.h"
 #include "player.h"
 #include "rank.h"
+#include "saudio.h"
 
 void Score(Player *pl, double points, clpos_t pos, std::string msg)
 {
@@ -121,4 +130,52 @@ void Add_Score(Player *pl, double score)
 void Handle_Scoring(scoretype_t st, Player *killer, Player *victim,
                     void *extra, const char *somemsg)
 {
+    world_t *world = &theWorld;
+    double sc = 0.0, sc2 = 0.0, factor = 0.0;
+    int i_tank_owner = 0, j = 0;
+    Player *true_killer;
+
+    if (!(killer || victim))
+    {
+        warn("Attempted to score with neither victim nor killer");
+        return;
+    }
+
+    switch (st)
+    {
+    case SCORE_CANNON_KILL:
+        break;
+    case SCORE_WALL_DEATH:
+        break;
+    case SCORE_COLLISION:
+        break;
+    case SCORE_ROADKILL:
+        break;
+    case SCORE_BALL_KILL:
+        break;
+    case SCORE_HIT_MINE:
+        break;
+    case SCORE_EXPLOSION:
+        break;
+    case SCORE_ASTEROID_KILL:
+        break;
+    case SCORE_ASTEROID_DEATH:
+        break;
+    case SCORE_SHOT_DEATH:
+        break;
+    case SCORE_LASER:
+        break;
+    case SCORE_TARGET:
+        break;
+    case SCORE_TREASURE:
+        break;
+    case SCORE_SELF_DESTRUCT:
+        break;
+    case SCORE_SHOVE_KILL:
+        break;
+    case SCORE_SHOVE_DEATH:
+    default:
+        error("unknown scoring type!");
+        break;
+    }
 }

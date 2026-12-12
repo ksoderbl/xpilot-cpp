@@ -183,10 +183,9 @@ static void setup_timer(void)
  */
 void install_timer_tick(void (*func)(void), int freq)
 {
+    // nullptr to change freq, keep same handler
     if (func != nullptr)
-    {
         timer_handler = func;
-    }
     timer_freq = freq;
     setup_timer();
 }
@@ -476,9 +475,7 @@ void sched(void)
             tvp = &tv;
 
             if (timer_handler)
-            {
                 (*timer_handler)();
-            }
 
             do
             {
@@ -499,9 +496,7 @@ void sched(void)
             if (n <= 0)
             {
                 if (n == -1 && errno != EINTR)
-                {
                     sched_select_error();
-                }
                 io_todo = 0;
             }
             else
@@ -514,20 +509,14 @@ void sched(void)
                         ioh = &input_handlers[i - min_fd];
                         (*(ioh->func))(ioh->fd, ioh->arg);
                         if (--n == 0)
-                        {
                             break;
-                        }
                     }
                 }
                 if (io_todo > 0)
-                {
                     io_todo--;
-                }
             }
             if (io_todo == 0)
-            {
                 tvp = nullptr;
-            }
         }
     }
 }

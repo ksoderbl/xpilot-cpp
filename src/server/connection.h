@@ -77,7 +77,7 @@ constexpr int CONN_READY = 0x40;     /* draining after LOGIN and before PLAYING 
 class Connection
 {
 public:
-    int ind = 0;                         /* index of connection, was conn_index */
+    int ind = 0;                         /* index of connection */
     int state = 0;                       /* state of connection */
     int drain_state = 0;                 /* state after draining done */
     unsigned magic = 0;                  /* magic cookie */
@@ -116,5 +116,6 @@ public:
     ShipShape *ship = nullptr;           /* ship shape of player */
     std::string addr;                    /* address of players host */
     std::string host;                    /* hostname of players host */
+    int rectype = 0;                     /* normal/saved/spectator */
     int features = 0;                    /* supported features */
 };

@@ -1,5 +1,12 @@
 /*
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
+ * XPilot, a multiplayer gravity war game.
+ *
+ * Copyright (C) 2000-2004 by
+ *
+ *      Uoti Urpala
+ *      Kristian Söderblom
+ *
+ * Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell
  *      Ken Ronny Schouten
@@ -394,6 +401,7 @@ int World_place_grav(world_t *world, clpos_t pos, double force, int type)
 
     t.pos = pos;
     t.force = force;
+    t.type = type;
     world->gravs.push_back(t);
 
     return ind;
@@ -406,6 +414,7 @@ int World_place_friction_area(world_t *world, clpos_t pos, double fric)
 
     t.pos = pos;
     t.friction_setting = fric;
+    /*t.friction = ... ; handled in timing setup */
     world->frictionAreas.push_back(t);
 
     return ind;
@@ -439,6 +448,7 @@ static void Filled_wire_init(void)
 int World_init(void)
 {
     world_t *world = &theWorld;
+
     warn("World_init");
 
     int i;

@@ -27,6 +27,8 @@
 #include <cerrno>
 #include <cctype>
 #include <cmath>
+#include <cassert>
+#include <cstdint>
 
 #include "commonmacros.h"
 #include "commonproto.h"

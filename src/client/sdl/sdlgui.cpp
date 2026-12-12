@@ -483,8 +483,7 @@ void Gui_paint_base(int x, int y, int id, int team, int type)
         Image_paint(IMG_BASE_LEFT, x - 1, y, 0, whiteRGBA);
         break;
     default:
-        errno = 0;
-        error("Bad base dir.");
+        warn("Bad base dir.");
         return;
     }
 
