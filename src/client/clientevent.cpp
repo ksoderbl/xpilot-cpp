@@ -26,6 +26,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
+#include <cstdint>
 
 #include "bit.h"
 #include "checknames.h"
@@ -36,6 +37,7 @@
 #include "portability.h"
 #include "socklib.h"
 #include "xpconfig.h"
+#include "xperror.h"
 
 #include "caudio.h"
 #include "client.h"
