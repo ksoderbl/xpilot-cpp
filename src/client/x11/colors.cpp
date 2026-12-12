@@ -54,9 +54,6 @@
 /*
  * Default colors.
  */
-/*
- * Default colors.
- */
 #define XP_COLOR0 "#000000" /* black */
 #define XP_COLOR1 "#FFFFFF" /* white */
 // #define XP_COLOR2 "#4E7CFF" /* "xpblue" */
@@ -658,9 +655,6 @@ void Colors_init_style_colors(void)
  */
 int Colors_init_bitmaps(void)
 {
-    // warn("=> Colors_init_bitmaps, fullColor = %d", fullColor);
-
-    /* kps hack */
     // if (dbuf_state == nullptr)
     //     return 0;
 
