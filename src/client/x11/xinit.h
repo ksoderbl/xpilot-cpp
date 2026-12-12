@@ -23,6 +23,8 @@
 
 #pragma once
 
+#include <string>
+
 #include "paint.h"
 
 #define MAX_VISUAL_NAME 12
@@ -84,10 +86,10 @@ extern void Draw_score_table(void);
 extern void Resize(Window w, unsigned width, unsigned height);
 
 extern int DrawShadowText(Display *, Window, GC,
-                          int x_border, int start_y, const char *str,
+                          int x_border, int start_y, const std::string &str,
                           unsigned long fg, unsigned long bg);
 extern void ShadowDrawString(Display *, Window, GC,
-                             int x, int start_y, const char *str,
+                             int x, int start_y, const std::string &str,
                              unsigned long fg, unsigned long bg);
 /*
  * about.c

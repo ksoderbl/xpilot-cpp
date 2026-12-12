@@ -26,6 +26,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cerrno>
+#include <climits>
 
 #include "commonmacros.h"
 #include "commonproto.h"
@@ -37,6 +38,7 @@
 #include "race.h"
 #include "server.h"
 #include "ship.h"
+#include "teamcup.h"
 
 #include "xpconfig.h"
 #include "serverconst.h"
@@ -50,6 +52,9 @@
 #include "object.h"
 #include "rank.h"
 #include "robot.h"
+#include "objpos.h"
+
+#include "target.h"
 #include "treasure.h"
 #include "shot.h"
 

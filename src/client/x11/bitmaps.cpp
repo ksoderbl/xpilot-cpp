@@ -21,6 +21,7 @@
  * <https://www.gnu.org/licenses/>.
  */
 
+#include <string>
 #include <vector>
 
 #include <cstdlib>

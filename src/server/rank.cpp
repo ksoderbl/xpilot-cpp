@@ -943,7 +943,7 @@ static bool Rank_parse_rankfile(FILE *file)
         if (!XML_Parse(p, buf, len, !len))
         {
             warn("Parse error reading rankfile at line %d:\n%s\n",
-                 XML_GetCurrentLineNumber(p),
+                 XML_GetCurrentLineNumber64(p),
                  XML_ErrorString(XML_GetErrorCode(p)));
             return false;
         }

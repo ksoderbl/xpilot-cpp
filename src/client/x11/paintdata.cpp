@@ -32,6 +32,8 @@
 #include "record.h"
 #include "xinit.h"
 
+#include "xpaint.h"
+
 std::array<std::vector<XRectangle>, MAX_COLORS> rectanglesArray;
 std::array<std::vector<XArc>, MAX_COLORS> arcsArray;
 std::array<std::vector<XSegment>, MAX_COLORS> segmentsArray;

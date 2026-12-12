@@ -585,15 +585,17 @@ static void Paint_clock(bool redraw)
 }
 
 void ShadowDrawString(Display *display, Window w, GC gc,
-                      int x, int y, const char *str,
+                      int x, int y, const std::string &str,
                       unsigned long fg, unsigned long bg)
 {
     XSetForeground(display, gc, bg);
-    XDrawString(display, w, gc, x + 1, y + 1, str, (int)strlen(str));
+    XDrawString(display, w, gc, x + 1, y + 1, str.c_str(),
+                static_cast<int>(str.size()));
     x--;
     y--;
     XSetForeground(display, gc, fg);
-    XDrawString(display, w, gc, x, y, str, (int)strlen(str));
+    XDrawString(display, w, gc, x, y, str.c_str(),
+                static_cast<int>(str.size()));
 }
 
 void Play_beep(void)

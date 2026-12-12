@@ -20,4 +20,6 @@
 
 #pragma once
 
+#include "clientoptions.h"
+
 int Meta_window(ConnectParam *conpar);

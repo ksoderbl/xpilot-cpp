@@ -666,7 +666,7 @@ bool parseXp2MapFile(char *fname, optOrigin opt_origin)
         if (!XML_Parse(p, buff, len, last_chunk))
         {
             warn("Parse error reading map at line %d:\n%s\n",
-                 XML_GetCurrentLineNumber(p),
+                 XML_GetCurrentLineNumber64(p),
                  XML_ErrorString(XML_GetErrorCode(p)));
             gzclose(in);
             return false;

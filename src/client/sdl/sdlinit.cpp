@@ -38,6 +38,7 @@
 #include "xpmemory.h"
 
 #include "paint.h"
+#include "clientoptions.h"
 
 #include "text.h"
 #include "console.h"

@@ -166,7 +166,7 @@ int Alloc_history(void)
     char *hist_ptr;
     int i;
 
-    /* maxLinesInHistory is a runtime constant */
+    /* clientOptions.maxLinesInHistory is a runtime constant */
     hist_ptr = XMALLOC(char, (size_t)clientOptions.maxLinesInHistory *MAX_CHARS);
     if (hist_ptr == nullptr)
     {

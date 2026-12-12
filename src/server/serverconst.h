@@ -237,7 +237,7 @@ constexpr double NUKE_ACC = (5.0 * TORPEDO_ACC);
 
 constexpr double HEAT_RANGE = (VISIBILITY_DISTANCE / 2);
 constexpr double HEAT_SPEED_FACT = 1.7;
-constexpr int HEAT_CLOSE_TIMEOUT(2 * 12);
+constexpr int HEAT_CLOSE_TIMEOUT = (2 * 12);
 constexpr double HEAT_CLOSE_RANGE = HEAT_RANGE;
 constexpr double HEAT_CLOSE_ERROR = 0;
 constexpr int HEAT_MID_TIMEOUT = (4 * 12);
