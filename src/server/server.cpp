@@ -81,9 +81,7 @@
  */
 int NumPlayers = 0;
 int NumAlliances = 0;
-int NumSpectators = 0;
 int NumOperators = 0;
-int spectatorStart;
 server_t Server;
 char *serverAddr;
 int ShutdownServer = -1;

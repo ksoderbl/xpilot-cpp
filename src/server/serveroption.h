@@ -631,13 +631,9 @@ typedef struct options
     int maxClientsPerIP;
 
     int playerLimit;
-    int playerLimit_orig;
-    int recordMode;
-    int recordFlushInterval;
     int constantScoring;
     int eliminationRace;
     char *dataURL;
-    char *recordFileName;
 
     double ballRadius;
     bool multipleConnectors;

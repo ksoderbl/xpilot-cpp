@@ -62,8 +62,7 @@ bool updateScores = true;
 
 int playerArrayNumber;
 Player **PlayersArray;
-#define MAX_SPECTATORS 0
-static int GetIndArray[NUM_IDS + MAX_SPECTATORS + 1];
+static int GetIndArray[NUM_IDS + 1];
 
 /*
  * Get index in Players array for player with id 'id'.
@@ -1677,35 +1676,6 @@ void Delete_player(Player *pl)
     }
 
     release_ID(id);
-}
-
-void Add_spectator(Player *pl)
-{
-    pl->home_base = nullptr;
-    pl->team = 0;
-    GetIndArray[pl->id] = spectatorStart + NumSpectators;
-    Player_set_score(pl, -6666);
-    Player_set_mychar(pl, 'S');
-    NumSpectators++;
-}
-
-void Delete_spectator(Player *pl)
-{
-    int i, ind = GetInd(pl->id);
-
-    NumSpectators--;
-    // Swap leaver last
-    pl = Player_by_index( spectatorStart + NumSpectators);
-    PlayersArray[spectatorStart + NumSpectators] = Player_by_index( ind);
-    PlayersArray[ind] = pl;
-    pl = Player_by_index( spectatorStart + NumSpectators);
-
-    GetIndArray[Player_by_index( ind)->id] = ind;
-    GetIndArray[pl->id] = spectatorStart + NumSpectators;
-
-    Free_ship_shape(pl->ship);
-    for (i = NumSpectators - 1; i >= 0; i--)
-        Send_leave(Player_by_index( i + spectatorStart)->conn, pl->id);
 }
 
 void Detach_ball(Player *pl, ballobject_t *ball)

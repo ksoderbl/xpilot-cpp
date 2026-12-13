@@ -3063,14 +3063,7 @@ void Check_playerlimit(void)
     world_t *world = &theWorld;
 
     if (options.playerLimit == 0)
-        options.playerLimit = Num_bases(world) + 10;
-
-    if (options.playerLimit_orig == 0)
-        options.playerLimit_orig = MAX(options.playerLimit,
-                                       Num_bases(world) + 10);
-
-    if (options.playerLimit > options.playerLimit_orig)
-        options.playerLimit = options.playerLimit_orig;
+        options.playerLimit = Num_bases(world);
 }
 
 static void Check_baseless(void)

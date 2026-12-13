@@ -1400,7 +1400,6 @@ static void Handle_input(int fd, void *arg)
             /*
              * Incomplete client packet.
              * Drop rest of packet.
-             * OPTIMIZED RECORDING MIGHT NOT WORK CORRECTLY
              */
             Sockbuf_clear(&connp->r);
             printf("Incomplete packet\n");

@@ -478,14 +478,6 @@ static int Cmd_addr(char *arg, Player *pl, bool oper, char *msg, size_t size)
     return CMD_RESULT_SUCCESS;
 }
 
-/*
- * The queue system from the original server is not replicated
- * during playback. Therefore interactions with it in the
- * recording can cause problems (at least different message
- * lengths in acks from client). It would be possible to work
- * around this, but not implemented now. Currently queue and advance
- * commands are disabled during recording.
- */
 static int Cmd_advance(char *arg, Player *pl, bool oper,
                        char *msg, size_t size)
 {

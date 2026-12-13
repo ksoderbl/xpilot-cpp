@@ -69,9 +69,7 @@ static inline vector_t World_gravity(world_t *world, clpos_t pos)
 extern long frame_loops;
 extern long frame_loops_slow;
 extern double frame_time;
-extern int spectatorStart;
 extern int NumPlayers;
-extern int NumSpectators;
 extern int NumOperators;
 extern int NumPseudoPlayers;
 extern int NumQueuedPlayers;

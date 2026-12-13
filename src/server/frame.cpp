@@ -1488,18 +1488,12 @@ void Set_message_f(const char *fmt, ...)
 
     // teamcup_log("    %s\n", msg);
 
-    // if (!rplayback || playback)
     for (i = 0; i < NumPlayers; i++)
     {
         pl = Player_by_index(i);
         if (pl->conn != nullptr)
             Send_message(pl->conn, msg);
     }
-    // for (i = 0; i < NumSpectators; i++)
-    // {
-    //     pl = Player_by_index( i + spectatorStart);
-    //     Send_message(pl->conn, msg);
-    // }
 }
 
 void Set_player_message_f(Player *pl, const char *fmt, ...)
