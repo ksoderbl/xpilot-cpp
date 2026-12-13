@@ -200,6 +200,8 @@ void Place_general_mine(int id, int team, int status,
             {
                 Player *pl_i = Player_by_index(i);
 
+                if (pl_i->home_base == nullptr)
+                    continue;
                 if (pl_i->id != pl->id && !Team_immune(pl_i->id, pl->id) && !Player_is_tank(pl_i))
                 {
                     double len = World_wrap_length(
@@ -256,6 +258,7 @@ void Place_general_mine(int id, int team, int status,
         {
             int space = ANGLE_RESOLUTION / minis, dir;
             double spread = (double)(Mods_get(mods, ModsSpread) + 1);
+
             /*
              * Dir gives (S is ship upwards);
              *
@@ -449,7 +452,6 @@ void Fire_left_shot(Player *pl, int type, int dir, int gun)
     if (!Player_can_fire_shot(pl))
         return;
 
-    // l_gun = Ship_get_l_gun_clpos(pl->ship, gun, pl->dir);
     std::vector<clpos_t> &l_guns = pl->ship->getLeftGunClickPositions(pl->dir);
 
     // warn("Fire_left_shot: l_guns.size() = %d, gun = %d", l_guns.size(), gun);
@@ -472,7 +474,6 @@ void Fire_right_shot(Player *pl, int type, int dir, int gun)
     if (!Player_can_fire_shot(pl))
         return;
 
-    // r_gun = Ship_get_r_gun_clpos(pl->ship, gun, pl->dir);
     std::vector<clpos_t> &r_guns = pl->ship->getRightGunClickPositions(pl->dir);
 
     // warn("Fire_right_shot: r_guns.size() = %d, gun = %d", r_guns.size(), gun);
@@ -495,7 +496,6 @@ void Fire_left_rshot(Player *pl, int type, int dir, int gun)
     if (!Player_can_fire_shot(pl))
         return;
 
-    // l_rgun = Ship_get_l_rgun_clpos(pl->ship, gun, pl->dir);
     std::vector<clpos_t> &l_rguns = pl->ship->getLeftRearGunClickPositions(pl->dir);
 
     // warn("Fire_left_rshot: l_rguns.size() = %d, gun = %d", l_rguns.size(), gun);
@@ -518,7 +518,6 @@ void Fire_right_rshot(Player *pl, int type, int dir, int gun)
     if (!Player_can_fire_shot(pl))
         return;
 
-    // r_rgun = Ship_get_r_rgun_clpos(pl->ship, gun, pl->dir);
     std::vector<clpos_t> &r_rguns = pl->ship->getRightRearGunClickPositions(pl->dir);
 
     // warn("Fire_right_rshot: r_rguns.size() = %d, gun = %d", r_rguns.size(), gun);
@@ -1536,11 +1535,6 @@ void Update_connector_force(ballobject_t *ball)
 
     /* compute force by spring for this length */
     force = options.ballConnectorSpringConstant * ratio;
-
-    /* If we have string-style connectors then it is allowed to be
-     * shorted than its natural length. */
-    if (options.connectorIsString && ratio > 0.0)
-        return;
 
     /* if the tether is too long or too short, release it */
     if (ABS(ratio) > options.maxBallConnectorRatio)

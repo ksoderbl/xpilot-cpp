@@ -1679,7 +1679,6 @@ void Delete_player(Player *pl)
     release_ID(id);
 }
 
-/*
 void Add_spectator(Player *pl)
 {
     pl->home_base = nullptr;
@@ -1708,7 +1707,6 @@ void Delete_spectator(Player *pl)
     for (i = NumSpectators - 1; i >= 0; i--)
         Send_leave(Player_by_index( i + spectatorStart)->conn, pl->id);
 }
-*/
 
 void Detach_ball(Player *pl, ballobject_t *ball)
 {

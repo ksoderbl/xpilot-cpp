@@ -6,6 +6,11 @@
  *      Bert Gijsbers
  *      Dick Balaska
  *
+ * Copyright (C) 2000-2004 by
+ *
+ *      Uoti Urpala
+ *      Kristian Söderblom
+ *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
@@ -31,14 +36,16 @@
 #include <cerrno>
 #include <ctime>
 #include <climits>
+#include <cstdarg>
 #include <sys/types.h>
 
 #include <unistd.h>
 #include <sys/param.h>
 
 #include "commonmacros.h"
-#include "const.h"
 #include "commonproto.h"
+#include "const.h"
+#include "xperror.h"
 
 #include "cell.h"
 #include "modifiers.h"
@@ -51,9 +58,10 @@
 #include "bit.h"
 #include "netserver.h"
 #include "saudio.h"
-#include "xperror.h"
 #include "player.h"
 #include "robot.h"
+#include "teamcup.h"
+#include "polygon.h"
 
 constexpr int MAX_SHUFFLE_INDEX = UINT16_MAX;
 
@@ -1215,10 +1223,10 @@ static void Frame_radar(Connection *conn, Player *pl)
             pl_i = Player_by_index(i);
             /*
              * Don't show on the radar:
-             *                Ourselves (not necessarily same as who we watch).
-             *                People who are not playing.
-             *                People in other teams or alliances if;
-             *                         no options.playersOnRadar or if not visible
+             *        Ourselves (not necessarily same as who we watch).
+             *        People who are not playing.
+             *        People in other teams or alliances if;
+             *            no options.playersOnRadar or if not visible
              */
             if (pl_i->conn == conn || !Player_is_active(pl_i) /* kps - active / playing ??? */
                 || (!Players_are_teammates(pl_i, pl) && !Players_are_allies(pl, pl_i) && !Player_owns_tank(pl, pl_i) && (!options.playersOnRadar || !pl->visibility[i].canSee)))
@@ -1232,7 +1240,8 @@ static void Frame_radar(Connection *conn, Player *pl)
                 continue;
             if (Player_uses_compass(pl) &&
                 BIT(pl->lock.tagged, LOCK_PLAYER) &&
-                GetInd(pl->lock.pl_id) == i && frame_loops_slow % 5 >= 3)
+                GetInd(pl->lock.pl_id) == i &&
+                frame_loops_slow % 5 >= 3)
                 continue;
             size = 3;
             if (Players_are_teammates(pl_i, pl) || Players_are_allies(pl, pl_i) || Player_owns_tank(pl, pl_i))
@@ -1295,8 +1304,7 @@ void Frame_update(void)
     static bool game_over_called = false;
     static double frame_time2 = 0.0;
 
-    if (++frame_loops >= LONG_MAX) /* Used for misc. timing purposes */
-        frame_loops = 1;
+    frame_loops++;
     frame_time += timeStep;
     frame_time2 += timeStep;
     if (frame_time2 >= 1.0)
@@ -1499,9 +1507,6 @@ void Set_player_message_f(Player *pl, const char *fmt, ...)
     size_t len;
     static char msg[2 * MSG_LEN];
     va_list ap;
-
-    // if (rplayback && !playback && pl->rectype != 2)
-    //     return;
 
     va_start(ap, fmt);
     vsnprintf(msg, sizeof(msg), fmt, ap);

@@ -407,7 +407,6 @@ prefs_t prefs[] = {
     {"maxballconnectorratio", "", "MxBallCnctrRatio:", 19, POSFLOAT, map.maxBallConnectorRatio, 0, 9, 1, 2, 0},
     {"ballconnectordamping", "", "BallCnctrDmping:", 19, POSFLOAT, map.ballConnectorDamping, 0, 10, 1, 2, 0},
     {"ballconnectorspringconstant", "", "BallCtrSprngCnst:", 19, POSFLOAT, map.ballConnectorSpringConstant, 0, 11, 1, 2, 0},
-    {"connectorisstring", "", "Cnctr Is String?", 0, YESNO, 0, &map.connectorIsString, 12, 1, 2, 0},
     {"ballcollisions", "", "Ball Collisions?", 0, YESNO, 0, &map.ballCollisions, 13, 1, 2, 0},
     {"ballsparkcollisions", "", "Ball Spark Collisions?", 0, YESNO, 0, &map.ballSparkCollisions, 14, 1, 2, 0},
     {"ballmass", "", "BallMass:", 19, POSFLOAT, map.ballMass, 0, 15, 1, 2, 0},

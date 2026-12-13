@@ -116,6 +116,5 @@ public:
     ShipShape *ship = nullptr;           /* ship shape of player */
     std::string addr;                    /* address of players host */
     std::string host;                    /* hostname of players host */
-    int rectype = 0;                     /* normal/saved/spectator */
     int features = 0;                    /* supported features */
 };

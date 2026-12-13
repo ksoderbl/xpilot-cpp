@@ -55,7 +55,6 @@
 #include "robot.h"
 #include "cannon.h"
 #include "asteroid.h"
-#include "srecord.h"
 #include "rank.h"
 #include "target.h"
 #include "treasure.h"
@@ -3083,14 +3082,6 @@ void Turn_player2(Player *pl, bool push)
     struct collans ans;
     double length, relturn;
     clpos_t p1, p2;
-
-    if (recOpt)
-    {
-        if (record)
-            *playback_data++ = new_dir;
-        else if (playback)
-            new_dir = *playback_data++;
-    }
 
     if (new_dir == pl->dir)
         return;

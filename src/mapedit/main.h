@@ -162,7 +162,6 @@ typedef struct
     char ballConnectorDamping[20];
     char maxBallConnectorRatio[20];
     char ballConnectorLength[20];
-    int connectorIsString;
     int wreckageCollisionMayKill;
     int asteroidCollisionMayKill;
     int timing;

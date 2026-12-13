@@ -564,12 +564,12 @@ int Init_playing_windows(void)
                                         players_width, players_height,
                                         0, 0,
                                         colors[clientOptions.windowColor].pixel);
+
     /*
      * Selecting the events we can handle.
      */
     XSelectInput(dpy, radarWindow, ExposureMask);
     XSelectInput(dpy, playersWindow, ExposureMask);
-
     XSelectInput(dpy, drawWindow, ButtonPressMask | ButtonReleaseMask);
 
     /*

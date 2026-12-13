@@ -49,8 +49,6 @@
 #include "paintdata.h"
 #include "xinit.h"
 
-extern setup_t *Setup;
-
 Pixmap radarPixmap, radarPixmap2; /* Pixmaps for the radar (implements */
                                   /* the planes hack on the radar for */
                                   /* monochromes) */
@@ -91,7 +89,6 @@ static void Paint_checkpoint_radar(double xf, double yf)
         y = (RadarHeight - (int)(y * BLOCK_SZ * yf + 0.5) + DSIZE - 1) - slidingradar_y;
         if (x <= 0)
             x += RadarWidth;
-
         if (y <= 0)
             y += RadarHeight;
 
@@ -190,12 +187,10 @@ static void Paint_objects_radar(void)
             if (xw != 0)
                 XFillRectangle(dpy, radarPixmap, radarGC,
                                x - xw, y, s, s);
-
             if (yw != 0)
             {
                 XFillRectangle(dpy, radarPixmap, radarGC,
                                x, y - yw, s, s);
-
                 if (xw != 0)
                     XFillRectangle(dpy, radarPixmap, radarGC,
                                    x - xw, y - yw, s, s);
@@ -312,7 +307,7 @@ static void Paint_radar_block(int xi, int yi, int color)
                       AllPlanes & ~(dpl_2[0] | dpl_2[1]));
 }
 
-void Paint_world_radar_old(void)
+static void Paint_world_radar_old(void)
 {
     int i, xi, yi, xm, ym, xp, yp = 0;
     int xmoff, xioff;
@@ -626,6 +621,7 @@ void Paint_world_radar_old(void)
     {
         int dead_time;
         double targ_damage;
+
         if (Target_by_index(i, &xi, &yi, &dead_time, &targ_damage) == -1)
             break;
         if (dead_time)

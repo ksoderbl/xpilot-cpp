@@ -530,7 +530,8 @@ typedef struct options
     double ballConnectorDamping;
     double maxBallConnectorRatio;
     double ballConnectorLength;
-    bool connectorIsString; /* can the connector get shorter? */
+
+    bool baselessPausing;
 
     char *rankFileName;
     char *rankWebpageFileName;
@@ -629,22 +630,32 @@ typedef struct options
     // Max. number of clients that can login from the same IP
     int maxClientsPerIP;
 
+    int playerLimit;
+    int playerLimit_orig;
     int recordMode;
     int recordFlushInterval;
-
+    int constantScoring;
+    int eliminationRace;
     char *dataURL;
     char *recordFileName;
 
     double ballRadius;
     bool multipleConnectors;
 
+    double gameSpeed;
+    bool ngControls;
     double turnPushPersistence;
     double turnGrip;
 
+    double thrustWidth;
+    double thrustMass;
+    double sparkSpeed;
     double constantSpeed;
-
+    bool legacyMode;
+    bool ballStyles;
+    bool ignoreMaxFPS;
     bool polygonMode;
-
+    bool fastAim;
     bool teamcup;
     char *teamcupName;
     char *teamcupMailAddress;
@@ -655,9 +666,8 @@ typedef struct options
     int cellGetObjectsThreshold;
 } options_t;
 
-/*
- * Prototypes for option.c
- */
+extern options_t options;
+
 void Options_parse(void);
 void Options_free(void);
 bool Convert_string_to_int(const char *value_str, int *int_ptr);
@@ -665,5 +675,3 @@ bool Convert_string_to_float(const char *value_str, double *float_ptr);
 bool Convert_string_to_bool(const char *value_str, bool *bool_ptr);
 void Convert_list_to_string(const std::vector<std::string> &list, char **str);
 void Convert_string_to_list(const char *value, std::vector<std::string> *list_ptr);
-
-extern options_t options;

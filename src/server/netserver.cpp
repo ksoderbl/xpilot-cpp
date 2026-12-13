@@ -143,27 +143,10 @@
 #include "asteroid.h"
 #include "score.h"
 #include "polygon.h"
-
-#include "walls2.h" // For Polys_to_client, should be somewhere else.
-
-#define MAX_SELECT_FD (sizeof(int) * 8 - 1)
-#define MAX_RELIABLE_DATA_PACKET_SIZE 1024
-
-#define MAX_MOTD_CHUNK 512
-#define MAX_MOTD_SIZE (30 * 1024)
-#define MAX_MOTD_LOOPS (10 * FPS)
+#include "rank.h"
+#include "walls2.h"
 
 // static Connection *Conn = nullptr;
-static std::vector<Connection> connections; // TODO: rename to connections
-static int max_connections = 0;
-static setup_t *Setup = nullptr;
-static setup_t *Oldsetup = nullptr;
-static int (*playing_receive[256])(Connection *connp),
-    (*login_receive[256])(Connection *connp),
-    (*drain_receive[256])(Connection *connp);
-int compress_maps = 1;
-int login_in_progress;
-static int num_logins, num_logouts;
 
 static int Init_setup(void);
 static int Handle_listening(Connection *connp);
@@ -192,6 +175,23 @@ static int Receive_audio_request(Connection *connp);
 static int Receive_fps_request(Connection *connp);
 
 static int Send_motd(Connection *connp);
+
+#define MAX_SELECT_FD (sizeof(int) * 8 - 1)
+#define MAX_RELIABLE_DATA_PACKET_SIZE 1024
+
+#define MAX_MOTD_CHUNK 512
+#define MAX_MOTD_SIZE (30 * 1024)
+#define MAX_MOTD_LOOPS (10 * FPS)
+
+static std::vector<Connection> connections;
+static int max_connections = 0;
+static setup_t *Setup = nullptr;
+static setup_t *Oldsetup = nullptr;
+static int (*playing_receive[256])(Connection *connp),
+    (*login_receive[256])(Connection *connp),
+    (*drain_receive[256])(Connection *connp);
+int login_in_progress;
+static int num_logins, num_logouts;
 
 static void Feature_init(Connection *connp)
 {
@@ -252,7 +252,6 @@ static void Feature_init(Connection *connp)
  * We only setup this structure once to save time when new
  * players log in during play.
  */
-
 static int Init_setup(void)
 {
     world_t *world = &theWorld;
@@ -590,7 +589,7 @@ int CheckBanned(char *user, char *nick, char *addr, char *host)
 
 struct restrict {
     char *nick;
-   char *addr;
+    char *addr;
     char *mail;
 };
 
@@ -602,7 +601,7 @@ int CheckAllowed(char *user, char *nick, char *addr, char *host)
 {
     int i, allowed = 1;
     /*char *realnick = nick;*/
-   char *mail = nullptr;
+    char *mail = nullptr;
 
     nick = strdup(nick);
     addr = strdup(addr);
@@ -615,7 +614,7 @@ int CheckAllowed(char *user, char *nick, char *addr, char *host)
         == 0) {
         allowed = 1;
         break;
-       }
+        }
         allowed = 0;
         mail = restricted[i].mail;
     }
@@ -740,6 +739,7 @@ int Setup_connection(char *user, char *nick, char *dpy, int team,
     Sockbuf_init(&connp->c, (sock_t *)nullptr, MAX_SOCKBUF_SIZE,
                  SOCKBUF_WRITE | SOCKBUF_READ | SOCKBUF_LOCK);
 
+    connp->ind = free_conn_index;
     connp->my_port = my_port;
     connp->user = user;
     connp->nick = nick;
@@ -779,7 +779,7 @@ int Setup_connection(char *user, char *nick, char *dpy, int team,
         debugprint("Have F_POLYSTYLE\n");
 
     connp->start = main_loops;
-    connp->magic = randomMT() + my_port + sock.fd + team + main_loops;
+    connp->magic = /*randomMT() +*/ my_port + sock.fd + team + main_loops;
     connp->id = NO_ID;
     connp->timeout = LISTEN_TIMEOUT;
     connp->last_key_change = 0;
@@ -799,6 +799,7 @@ int Setup_connection(char *user, char *nick, char *dpy, int team,
     connp->view_height = DEF_VIEW_SIZE;
     connp->debris_colors = 0;
     connp->spark_rand = DEF_SPARK_RAND;
+    connp->last_mouse_pos = 0;
     Conn_set_state(connp, CONN_LISTENING, CONN_FREE);
     if (connp->w.buf == nullptr ||
         connp->r.buf == nullptr ||
@@ -890,7 +891,7 @@ static int Handle_listening(Connection *connp)
     }
     Fix_user_name(user);
     Fix_nick_name(nick);
-    if (strcmp(user, connp->user.c_str()))
+    if (strcmp(user, connp->user.c_str()) || strcmp(nick, connp->nick.c_str()))
     {
         printf("%s Client verified incorrectly (%s,%s)(%s,%s)\n",
                showtime(), user, nick, connp->user.c_str(), connp->nick.c_str());
@@ -983,7 +984,6 @@ static int Handle_setup(Connection *connp)
 
         if (len > S->setup_size - connp->setup)
             len = S->setup_size - connp->setup;
-
         buf = (char *)S;
         if (Sockbuf_write(&connp->c, &buf[connp->setup], len) != len)
         {
@@ -1124,35 +1124,45 @@ static int Handle_login(Connection *connp, char *errmsg, size_t errsize)
             return -1;
         }
     }
-    if (Init_player(NumPlayers, connp->ship, PL_TYPE_HUMAN) <= 0)
+
+    if (!Init_player(NumPlayers, connp->ship, PL_TYPE_HUMAN))
     {
         strlcpy(errmsg, "Init_player failed: no free ID", errsize);
         return -1;
     }
     pl = Player_by_index(NumPlayers);
-    // strlcpy(pl->name.c_str(), connp->nick, MAX_CHARS);
+
     pl->name = connp->nick;
-    // strlcpy(pl->username, connp->user, MAX_CHARS);
     pl->username = connp->user;
-    // strlcpy(pl->hostname, connp->host, MAX_CHARS);
     pl->hostname = connp->host;
-    if (connp->team != TEAM_NOT_SET)
-        pl->team = connp->team;
+
+    // LegalizeName(pl->name, true);
+    // LegalizeName(pl->username, false);
+    // LegalizeHost(pl->hostname);
+
+    pl->team = connp->team;
     pl->version = connp->version;
 
+    if (Team_play(world) && pl->team == TEAM_NOT_SET)
     {
-        {
-            Pick_startpos(pl);
-            Go_home(pl);
-            if (pl->team != TEAM_NOT_SET)
-                world->teams[pl->team].NumMembers++;
-        }
+        Player_set_state(pl, PL_STATE_PAUSED);
+        pl->home_base = nullptr;
+        pl->team = 0;
     }
+    else
+    {
+        Pick_startpos(pl);
+        Go_home(pl);
+    }
+    Rank_get_saved_score(pl);
+    if (pl->team != TEAM_NOT_SET && pl->home_base != nullptr)
+    {
+        team_t *teamp = Team_by_index(world, pl->team);
 
-    {
-        NumPlayers++;
-        request_ID();
+        teamp->NumMembers++;
     }
+    NumPlayers++;
+    request_ID();
 
     connp->id = pl->id;
     pl->conn = connp;
@@ -1168,10 +1178,8 @@ static int Handle_login(Connection *connp, char *errmsg, size_t errsize)
         return -1;
     }
 
-    {
-        printf("%s %s (%d) starts at startpos %d.\n", showtime(),
-               pl->name.c_str(), NumPlayers, pl->home_base ? pl->home_base->ind : -1);
-    }
+    printf("%s %s (%d) starts at startpos %d.\n", showtime(),
+           pl->name.c_str(), NumPlayers, pl->home_base ? pl->home_base->ind : -1);
 
     /*
      * Tell him about himself first.
@@ -1212,27 +1220,25 @@ static int Handle_login(Connection *connp, char *errmsg, size_t errsize)
         }
     }
 
-    {
-        if (NumPlayers == 1)
-            Set_message_f("Welcome to \"%s\", made by %s.",
-                          world->name, world->author);
-        else if (Team_play(world))
-            Set_message_f("%s (%s, team %d) has entered \"%s\", made by %s.",
-                          pl->name.c_str(), pl->username.c_str(), pl->team,
-                          world->name, world->author);
-        else
-            Set_message_f("%s (%s) has entered \"%s\", made by %s.",
-                          pl->name.c_str(), pl->username.c_str(), world->name, world->author);
-    }
+    if (NumPlayers == 1)
+        Set_message_f("Welcome to \"%s\", made by %s.",
+                        world->name, world->author);
+    else if (Team_play(world))
+        Set_message_f("%s (%s, team %d) has entered \"%s\", made by %s.",
+                        pl->name.c_str(), pl->username.c_str(), pl->team,
+                        world->name, world->author);
+    else
+        Set_message_f("%s (%s) has entered \"%s\", made by %s.",
+                        pl->name.c_str(), pl->username.c_str(), world->name, world->author);
 
     if (options.greeting)
         Set_player_message_f(pl, "%s [*Server greeting*]", options.greeting);
 
-    Set_player_message_f(pl, "Server runs %s version %s. %s",
-                         PACKAGE_NAME, VERSION, sender);
-
     if (connp->version < MY_VERSION)
     {
+        Set_player_message_f(pl, "Server runs %s version %s. %s",
+                             PACKAGE_NAME, VERSION, sender);
+
         if (!FEATURE(connp, F_FASTRADAR))
             Set_player_message_f(pl, "Your client does not support the "
                                      "fast radar packet. %s",
@@ -1242,6 +1248,17 @@ static int Handle_login(Connection *connp, char *errmsg, size_t errsize)
             Set_player_message_f(pl, "Your client will see asteroids as "
                                      "balls. %s",
                                  sender);
+
+        if (is_polygon_map && !FEATURE(connp, F_POLY))
+        {
+            Set_player_message_f(pl, "Your client doesn't support "
+                                     "polygon maps. What you see might not match "
+                                     "the real map. %s",
+                                 sender);
+            Set_player_message_f(pl, "See http://xpilot.sourceforge.net/ for "
+                                     "for a client that supports polygon maps. %s",
+                                 sender);
+        }
     }
 
     conn_bit = (1 << connp->ind);
@@ -1319,7 +1336,6 @@ static int Handle_login(Connection *connp, char *errmsg, size_t errsize)
             roundtime = options.maxRoundTime * FPS;
         else
             roundtime = -1;
-
         Set_message_f("Player entered. Delaying 0 seconds until next %s.",
                       (Timing(world) ? "race" : "round"));
     }
@@ -1365,24 +1381,20 @@ static void Handle_input(int fd, void *arg)
         return;
     }
     if (connp->r.len <= 0)
-    {
-        /*
-         * No input.
-         */
+        /* No input. */
         return;
-    }
+
     while (connp->r.ptr < connp->r.buf + connp->r.len)
     {
         type = (connp->r.ptr[0] & 0xFF);
         result = (*receive_tbl[type])(connp);
         if (result == -1)
-        {
             /*
              * Unrecoverable error.
              * Connection has been destroyed.
              */
             return;
-        }
+
         if (result == 0)
         {
             /*
@@ -1544,8 +1556,6 @@ int Send_self(Connection *connp,
               char *mods)
 {
     int n;
-
-    // warn("Send_self, status = 0x%x", status);
 
     /* assumes connp->version >= 0x4203 */
     n = Packet_printf(&connp->w,
@@ -1946,7 +1956,6 @@ int Send_paused(Connection *connp, clpos_t pos, int count)
                          count);
 }
 
-/* xpilot-ng appearing packet */
 int Send_appearing(Connection *connp, clpos_t pos, int id, int count)
 {
     if (!FEATURE(connp, F_SHOW_APPEARING))
@@ -1983,7 +1992,6 @@ int Send_ship(Connection *connp, clpos_t pos, int id, int dir,
 
     if (!FEATURE(connp, F_SEPARATEPHASING))
         cloak |= phased;
-
     return Packet_printf(&connp->w,
                          "%c%hd%hd%hd"
                          "%c"
@@ -2031,7 +2039,6 @@ int Send_radar(Connection *connp, int x, int y, int size)
     return Packet_printf(&connp->w, "%c%hd%hd%c", PKT_RADAR, x, y, size);
 }
 
-// TODO: change unsigned n to int n
 int Send_fastradar(Connection *connp, uint8_t *buf, unsigned n)
 {
     int avail;
@@ -2169,8 +2176,6 @@ static int Receive_keyboard(Connection *connp)
     uint8_t ch;
     size_t size = KEYBOARD_SIZE;
 
-    // warn("Receive_keyboard");
-
     if (connp->r.ptr - connp->r.buf + (int)size + 1 + 4 > connp->r.len)
         /*
          * Incomplete client packet.
@@ -2188,7 +2193,6 @@ static int Receive_keyboard(Connection *connp)
     {
         connp->last_key_change = change;
         pl = Player_by_id(connp->id);
-        // warn("--> Receive_keyboard, player %s", pl->name.c_str());
         memcpy(pl->last_keyv, connp->r.ptr, size);
         connp->r.ptr += size;
         Handle_keyboard(pl);
@@ -2352,7 +2356,6 @@ int Send_reliable(Connection *connp)
             return 0;
 
         if (max_todo > max_packet_size - connp->w.len)
-
             /* Do not exceed minimum fragment size. */
             max_todo = max_packet_size - connp->w.len;
     }
@@ -2693,7 +2696,7 @@ static void Handle_talk(Connection *connp, char *str)
     int i, sent, team;
     unsigned int len;
     char *cp, msg[MSG_LEN * 2];
-    // const char *sender = " [*Server reply*]";
+    const char *sender = " [*Server reply*]";
 
     pl->flooding += FPS / 3;
 
@@ -2701,10 +2704,23 @@ static void Handle_talk(Connection *connp, char *str)
     )
     {
         sprintf(msg, "%s [%s]", str, pl->name.c_str());
-        Set_message(msg);
+        if (!(mute_baseless && pl->home_base == nullptr) && !pl->muted)
+            Set_message(msg);
+        else
+        {
+            for (sent = i = 0; i < NumPlayers; i++)
+            {
+                Player *pl_i = Player_by_index(i);
+
+                if (pl_i->home_base == nullptr)
+                    Set_player_message(pl_i, msg);
+            }
+        }
         return;
     }
     *cp++ = '\0';
+    if (*cp == ' ')
+        cp++;
     len = strlen(str);
     sprintf(msg, "%s [%s]", cp, pl->name.c_str());
 
@@ -2727,8 +2743,11 @@ static void Handle_talk(Connection *connp, char *str)
         }
         else
         {
-            sprintf(msg, "Message not sent, nobody in team %d!",
-                    team);
+            if (!(mute_baseless && pl->home_base == nullptr))
+                sprintf(msg, "Message not sent, nobody in team %d!", team);
+            else
+                sprintf(msg, "You may not send messages to active teams!");
+            strlcat(msg, sender, sizeof(msg));
             Set_player_message(pl, msg);
         }
     }
@@ -2854,6 +2873,7 @@ static int Receive_modifier_bank(Connection *connp)
     }
     pl = Player_by_id(connp->id);
     Player_set_modbank(pl, bank, str);
+
     return 1;
 }
 
@@ -2974,6 +2994,7 @@ static int Get_motd(char *buf, int offset, int maxlen, int *size_ptr)
         size = st.st_size;
         if (size > MAX_MOTD_SIZE)
             size = MAX_MOTD_SIZE;
+
         if (size != motd_size)
         {
             motd_mtime = 0;
@@ -3115,6 +3136,7 @@ static int Receive_pointer_move(Connection *connp)
         LIMIT(turnspeed, 0, 5 * ANGLE_RESOLUTION);
 
     pl->turnvel -= turndir * turnspeed;
+    pl->idleTime = 0;
 
     return 1;
 }

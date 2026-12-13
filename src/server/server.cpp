@@ -60,11 +60,10 @@
 #include "server.h"
 #include "update.h"
 #include "robot.h"
-
+#include "ship.h"
 #include "serverconst.h"
 #include "socklib.h"
 #include "map.h"
-#include "bit.h"
 #include "sched.h"
 #include "netserver.h"
 #include "xperror.h"
@@ -72,7 +71,6 @@
 #include "server.h"
 #include "rank.h"
 #include "teamcup.h"
-#include "srecord.h"
 
 #include "target.h"
 #include "treasure.h"
@@ -83,21 +81,23 @@
  */
 int NumPlayers = 0;
 int NumAlliances = 0;
+int NumSpectators = 0;
 int NumOperators = 0;
+int spectatorStart;
 server_t Server;
 char *serverAddr;
 int ShutdownServer = -1;
 int ShutdownDelay = 1000;
 char ShutdownReason[MAX_CHARS];
+long main_loops = 0;   /* needed in events.c */
+bool is_server = true; /* used in common code */
 
-long main_loops = 0; /* needed in events.c */
 int mainLoopTime = 0;
 
-#ifdef LOG
-static bool Log = true;
-#endif
 static bool NoPlayersEnteredYet = true;
-int game_lock = false;
+bool game_lock = false;
+bool mute_baseless = false;
+
 time_t gameOverTime = 0;
 time_t serverStartTime = 0;
 

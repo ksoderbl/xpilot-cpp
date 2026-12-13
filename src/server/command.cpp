@@ -53,10 +53,8 @@
 #include "xperror.h"
 #include "netserver.h"
 #include "score.h"
-
-#include "teamcup.h"
-#include "srecord.h"
 #include "shot.h"
+#include "teamcup.h"
 
 /*
  * Look if any player's name is exactly 'str',
@@ -496,16 +494,6 @@ static int Cmd_advance(char *arg, Player *pl, bool oper,
     if (!oper)
         return CMD_RESULT_NOT_OPERATOR;
 
-    /*
-    if (record || playback)
-    {
-        strlcpy(msg, "Command currently disabled during recording for "
-                    "technical reasons.",
-                size);
-        return CMD_RESULT_ERROR;
-    }
-    */
-
     if (!arg || !*arg)
         return CMD_RESULT_NO_NAME;
 
@@ -818,8 +806,8 @@ static int Cmd_mute(char *arg, Player *pl, bool oper, char *msg, size_t size)
 
     if (!arg || !*arg)
     {
-        // snprintf(msg, size, "Baseless paused players are currently %s.",
-        //          mute_baseless ? "muted" : "unmuted");
+        snprintf(msg, size, "Baseless paused players are currently %s.",
+                 mute_baseless ? "muted" : "unmuted");
         return CMD_RESULT_SUCCESS;
     }
 
@@ -843,17 +831,17 @@ static int Cmd_mute(char *arg, Player *pl, bool oper, char *msg, size_t size)
         return CMD_RESULT_ERROR;
     }
 
-    // if (new_mute == mute_baseless)
-    //     snprintf(msg, size, "Already %s.",
-    //              mute_baseless ? "muted" : "unmuted");
-    // else
-    // {
-    //     mute_baseless = new_mute;
-    //     snprintf(msg, size, " < Baseless paused players have been %s by %s! >",
-    //              mute_baseless ? "muted" : "unmuted", pl->name.c_str());
-    //     Set_message(msg);
-    //     strlcpy(msg, "", size);
-    // }
+    if (new_mute == mute_baseless)
+        snprintf(msg, size, "Already %s.",
+                 mute_baseless ? "muted" : "unmuted");
+    else
+    {
+        mute_baseless = new_mute;
+        snprintf(msg, size, " < Baseless paused players have been %s by %s! >",
+                 mute_baseless ? "muted" : "unmuted", pl->name.c_str());
+        Set_message(msg);
+        strlcpy(msg, "", size);
+    }
 
     return CMD_RESULT_SUCCESS;
 }
@@ -1032,14 +1020,6 @@ static int Cmd_queue(char *arg, Player *pl, bool oper, char *msg, size_t size)
 {
     int result;
 
-    if (record || playback)
-    {
-        strlcpy(msg, "Command currently disabled during recording for "
-                     "technical reasons.",
-                size);
-        return CMD_RESULT_ERROR;
-    }
-
     result = Queue_show_list(msg, size);
 
     if (result < 0)
@@ -1176,8 +1156,6 @@ static int Cmd_team(char *arg, Player *pl, bool oper, char *msg, size_t size)
         else if (options.reserveRobotTeam && team == options.robotTeam)
             snprintf(msg, size,
                      "You cannot join the robot team on this server.");
-        // else if (pl->rectype == 2)
-        //     snprintf(msg, size, "Spectators cannot change team.");
         else
             swap_allowed = true;
     }

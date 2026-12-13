@@ -40,7 +40,6 @@
 #include "metaserver.h"
 #include "server.h"
 #include "serverrules.h"
-#include "srecord.h"
 
 #include "xpconfig.h"
 #include "serverconst.h"
@@ -95,6 +94,13 @@ static void Tune_tank_host_name(void)
 {
     Fix_host_name(options.tankHostName);
 }
+static void Tune_tagGame(void)
+{
+    if (!options.tagGame)
+        tagItPlayerId = NO_ID;
+}
+
+static void Check_baseless(void);
 
 static option_desc opts[] = {
     {"help",
@@ -1288,16 +1294,6 @@ static option_desc opts[] = {
      tuner_dummy,
      "How long is a normal connector string?\n",
      OPT_ORIGIN_ANY | OPT_VISIBLE},
-
-    // TODO: Remove this setting, it's not used in any maps.
-    {"connectorIsString",
-     "connectorIsString",
-     "false",
-     &options.connectorIsString,
-     valBool,
-     tuner_dummy,
-     "Is the ball connector made of string?\n",
-     OPT_ORIGIN_ANY | OPT_VISIBLE},
     {"ballRadius",
      "ballRadius",
      "10.0",
@@ -2279,7 +2275,7 @@ static option_desc opts[] = {
      &theWorld.items[ITEM_FUEL].initial,
      valInt,
      Set_initial_resources,
-     "How much fuel players start with, or the minimum after being killed.\n",
+     "How much fuel players start with.\n",
      OPT_ORIGIN_ANY | OPT_VISIBLE},
     {"initialTanks",
      "initialTanks",
@@ -2617,6 +2613,15 @@ static option_desc opts[] = {
      tuner_gameduration,
      "The duration of the game in minutes (aka. pizza mode).\n",
      OPT_ORIGIN_ANY | OPT_VISIBLE},
+    {"baselessPausing",
+     "baselessPausing",
+     "false",
+     &options.baselessPausing,
+     valBool,
+     Check_baseless,
+     "Should paused players keep their bases?\n"
+     "Can only be used on teamplay maps for now.\n",
+     OPT_ORIGIN_ANY | OPT_VISIBLE},
     {"allowViewing",
      "allowViewing",
      "false",
@@ -2845,74 +2850,41 @@ static option_desc opts[] = {
      "Setting this to 0 means any number of clients from the same IP\n"
      "address can join.\n",
      OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE},
-    // {"playerLimit",
-    //  "playerLimit",
-    //  "0",
-    //  &options.playerLimit,
-    //  valInt,
-    //  Check_playerlimit,
-    //  "Allow playerLimit players to enter at once.\n"
-    //  "If set to 0, allow 10 more players than there are bases.\n"
-    //  "(If baselessPausing is off, more than bases cannot enter.)\n"
-    //  "During game, cannot be set higher than the starting value.\n",
-    //  OPT_ORIGIN_ANY | OPT_VISIBLE},
-    // {"recordMode",
-    //  "recordMode",
-    //  "0",
-    //  &options.recordMode,
-    //  valInt,
-    //  Init_recording,
-    //  "If this is set to 1 when the server starts, the game is saved\n"
-    //  "in the file specified by recordFileName. If set to 2 at startup,\n"
-    //  "the server replays the recorded game. Joining players are\n"
-    //  "spectators who can watch the recorded game from anyone's\n"
-    //  "viewpoint. Can be set to 0 in the middle of a game to stop"
-    //  "recording.\n",
-    //  OPT_COMMAND | OPT_DEFAULTS},
-    // {"recordFileName",
-    //  "recordFile",
-    //  nullptr,
-    //  &options.recordFileName,
-    //  valString,
-    //  tuner_none,
-    //  "Name of the file where server recordings are saved.\n",
-    //  OPT_COMMAND | OPT_DEFAULTS},
-    // {"recordFlushInterval",
-    //  "recordWait",
-    //  "0",
-    //  &options.recordFlushInterval,
-    //  valInt,
-    //  tuner_dummy,
-    //  "If set to a nonzero value x, the server will flush all recording\n"
-    //  "data in memory to the record file at least once every x seconds.\n"
-    //  "This is useful if you want to replay the game on another server\n"
-    //  "while it is still being played. There is a small overhead\n"
-    //  "(some dozens of bytes extra recording file size) for each flush.\n",
-    //  OPT_ORIGIN_ANY | OPT_VISIBLE},
-    // {"constantScoring",
-    //  "constantScoring",
-    //  "false",
-    //  &options.constantScoring,
-    //  valBool,
-    //  tuner_dummy,
-    //  "Whether the scores given from various things are fixed.\n",
-    //  OPT_ORIGIN_ANY | OPT_VISIBLE},
-    // {"zeroSumScoring",
-    //  "zeroSum",
-    //  "false",
-    //  &options.zeroSumScoring,
-    //  valBool,
-    //  tuner_dummy,
-    //  "Use Zero sum scoring?\n",
-    //  OPT_COMMAND | OPT_VISIBLE},
-    // {"elimination",
-    //  "elimination",
-    //  "false",
-    //  &options.eliminationRace,
-    //  valBool,
-    //  tuner_dummy,
-    //  "Race mode where the last player drops out each lap.\n",
-    //  OPT_ORIGIN_ANY | OPT_VISIBLE},
+    {"playerLimit",
+     "playerLimit",
+     "0",
+     &options.playerLimit,
+     valInt,
+     Check_playerlimit,
+     "Allow playerLimit players to enter at once.\n"
+     "If set to 0, allow 10 more players than there are bases.\n"
+     "(If baselessPausing is off, more than bases cannot enter.)\n"
+     "During game, cannot be set higher than the starting value.\n",
+     OPT_ORIGIN_ANY | OPT_VISIBLE},
+    {"constantScoring",
+     "constantScoring",
+     "false",
+     &options.constantScoring,
+     valBool,
+     tuner_dummy,
+     "Whether the scores given from various things are fixed.\n",
+     OPT_ORIGIN_ANY | OPT_VISIBLE},
+    {"zeroSumScoring",
+     "zeroSum",
+     "false",
+     &options.zeroSumScoring,
+     valBool,
+     tuner_dummy,
+     "Use Zero sum scoring?\n",
+     OPT_COMMAND | OPT_VISIBLE},
+    {"elimination",
+     "elimination",
+     "false",
+     &options.eliminationRace,
+     valBool,
+     tuner_dummy,
+     "Race mode where the last player drops out each lap.\n",
+     OPT_ORIGIN_ANY | OPT_VISIBLE},
     {"dataURL",
      "dataURL",
      "",
@@ -3084,6 +3056,29 @@ option_desc *Find_option_by_name(const char *name)
             return (&opts[j]);
     }
     return nullptr;
+}
+
+void Check_playerlimit(void)
+{
+    world_t *world = &theWorld;
+
+    if (options.playerLimit == 0)
+        options.playerLimit = Num_bases(world) + 10;
+
+    if (options.playerLimit_orig == 0)
+        options.playerLimit_orig = MAX(options.playerLimit,
+                                       Num_bases(world) + 10);
+
+    if (options.playerLimit > options.playerLimit_orig)
+        options.playerLimit = options.playerLimit_orig;
+}
+
+static void Check_baseless(void)
+{
+    world_t *world = &theWorld;
+
+    if (!Team_play(world))
+        options.baselessPausing = false;
 }
 
 void Timing_setup(void)

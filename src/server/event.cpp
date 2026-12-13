@@ -36,6 +36,7 @@
 #include "commonmacros.h"
 #include "xperror.h"
 
+#include "command.h"
 #include "frame.h"
 #include "race.h"
 #include "ship.h"
@@ -54,11 +55,6 @@
 #include "serveritem.h"
 #include "shot.h"
 
-/*
- * Globals.
- */
-static char msg[MSG_LEN];
-
 bool team_dead(int team)
 {
     int i;
@@ -70,7 +66,7 @@ bool team_dead(int team)
         if (pl->team != team)
             continue;
 
-        if (BIT(pl->obj_status, LEGACY_PLAYING | LEGACY_GAME_OVER) == LEGACY_PLAYING)
+        if (Player_is_alive(pl) || Player_is_appearing(pl) || Player_is_killed(pl))
             return false;
     }
     return true;
